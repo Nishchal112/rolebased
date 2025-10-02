@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading Management System</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --gray: #95a5a6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--dark);
+            color: white;
+            padding: 15px 0;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+        }
+        
+        header h1 {
+            font-size: 2.2rem;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-role {
+            background-color: var(--primary);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--light);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--gray);
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .flex {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .flex-1 {
+            flex: 1;
+        }
+        
+        .response-box {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 15px;
+            min-height: 100px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .readings-list {
+            list-style-type: none;
+        }
+        
+        .reading-item {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--primary);
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .reading-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--dark);
+        }
+        
+        .reading-date {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .auth-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .logout-btn {
+            background-color: var(--danger);
+        }
+        
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        @media (max-width: 768px) {
+            .auth-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .flex {
+                flex-direction: column;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Reading Management System</h1>
+            <div id="userSection" class="user-info hidden">
+                <span id="userName">User</span>
+                <span id="userRole" class="user-role">Role</span>
+                <button id="logoutBtn" class="logout-btn">Logout</button>
+            </div>
+        </header>
+
+        <!-- Authentication Section -->
+        <div id="authSection">
+            <div class="auth-section">
+                <!-- Registration Card -->
+                <div class="card">
+                    <h2>Register</h2>
+                    <form id="registerForm">
+                        <div class="form-group">
+                            <label for="regName">Name</label>
+                            <input type="text" id="regName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="regPassword">Password</label>
+                            <input type="password" id="regPassword" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="regRole">Role</label>
+                            <select id="regRole" required>
+                                <option value="user">User</option>
+                                <option value="manager">Manager</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-success">Register</button>
+                    </form>
+                    <div id="registerResponse" class="response-box"></div>
+                </div>
+
+                <!-- Login Card -->
+                <div class="card">
+                    <h2>Login</h2>
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label for="loginName">Name</label>
+                            <input type="text" id="loginName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="loginPassword">Password</label>
+                            <input type="password" id="loginPassword" required>
+                        </div>
+                        <button type="submit" class="btn-success">Login</button>
+                    </form>
+                    <div id="loginResponse" class="response-box"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main App Section (Visible after login) -->
+        <div id="appSection" class="hidden">
+            <!-- Add Reading Card -->
+            <div class="card">
+                <h2>Add New Reading</h2>
+                <form id="addReadingForm">
+                    <div class="form-group">
+                        <label for="readingValue">Reading Value</label>
+                        <input type="number" id="readingValue" step="0.01" required>
+                    </div>
+                    <button type="submit" class="btn-success">Add Reading</button>
+                </form>
+                <div id="addReadingResponse" class="response-box"></div>
+            </div>
+
+            <!-- My Readings Card -->
+            <div class="card">
+                <div class="flex">
+                    <h2 class="flex-1">My Readings</h2>
+                    <button id="getReadingsBtn" class="btn-warning">Refresh Readings</button>
+                </div>
+                <div id="readingsList" class="response-box">
+                    <!-- Readings will be displayed here -->
+                </div>
+            </div>
+
+            <!-- Role-Based Access Card -->
+            <div class="card">
+                <h2>Role-Based Access Test</h2>
+                <div class="flex">
+                    <button id="testUserBtn" class="btn-success">Test User Endpoint</button>
+                    <button id="testManagerBtn" class="btn-warning">Test Manager Endpoint</button>
+                    <button id="testAdminBtn" class="btn-danger">Test Admin Endpoint</button>
+                </div>
+                <div id="roleTestResponse" class="response-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Base URL for API
+        const API_BASE = 'http://localhost:5005/api';
+        
+        // DOM Elements
+        const authSection = document.getElementById('authSection');
+        const appSection = document.getElementById('appSection');
+        const userSection = document.getElementById('userSection');
+        const userName = document.getElementById('userName');
+        const userRole = document.getElementById('userRole');
+        const logoutBtn = document.getElementById('logoutBtn');
+        
+        // Forms
+        const registerForm = document.getElementById('registerForm');
+        const loginForm = document.getElementById('loginForm');
+        const addReadingForm = document.getElementById('addReadingForm');
+        
+        // Buttons
+        const getReadingsBtn = document.getElementById('getReadingsBtn');
+        const testUserBtn = document.getElementById('testUserBtn');
+        const testManagerBtn = document.getElementById('testManagerBtn');
+        const testAdminBtn = document.getElementById('testAdminBtn');
+        
+        // Response areas
+        const registerResponse = document.getElementById('registerResponse');
+        const loginResponse = document.getElementById('loginResponse');
+        const addReadingResponse = document.getElementById('addReadingResponse');
+        const readingsList = document.getElementById('readingsList');
+        const roleTestResponse = document.getElementById('roleTestResponse');
+        
+        // Current user data
+        let currentUser = null;
+        let token = localStorage.getItem('token');
+        
+        // Check if user is already logged in
+        if (token) {
+            // Decode token to get user info (simple approach - in production, verify with backend)
+            try {
+                const payload = JSON.parse(atob(token.split('.')[1]));
+                currentUser = payload.user;
+                showAppSection();
+            } catch (e) {
+                console.error('Invalid token:', e);
+                localStorage.removeItem('token');
+            }
+        }
+        
+        // Register form handler
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('regName').value;
+            const password = document.getElementById('regPassword').value;
+            const role = document.getElementById('regRole').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/user/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, password, role })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    registerResponse.textContent = `Registration successful! User: ${data.name}, Role: ${data.role}`;
+                    registerResponse.style.color = 'green';
+                    registerForm.reset();
+                } else {
+                    registerResponse.textContent = `Error: ${data.message}`;
+                    registerResponse.style.color = 'red';
+                }
+            } catch (error) {
+                registerResponse.textContent = `Network error: ${error.message}`;
+                registerResponse.style.color = 'red';
+            }
+        });
+        
+        // Login form handler
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('loginName').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/user/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    token = data.token;
+                    localStorage.setItem('token', token);
+                    
+                    // Decode token to get user info
+                    const payload = JSON.parse(atob(token.split('.')[1]));
+                    currentUser = payload.user;
+                    
+                    loginResponse.textContent = 'Login successful!';
+                    loginResponse.style.color = 'green';
+                    loginForm.reset();
+                    
+                    showAppSection();
+                } else {
+                    loginResponse.textContent = `Error: ${data.message}`;
+                    loginResponse.style.color = 'red';
+                }
+            } catch (error) {
+                loginResponse.textContent = `Network error: ${error.message}`;
+                loginResponse.style.color = 'red';
+            }
+        });
+        
+        // Add reading form handler
+        addReadingForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const value = parseFloat(document.getElementById('readingValue').value);
+            
+            try {
+                const response = await fetch(`${API_BASE}/readings`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ value })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    addReadingResponse.textContent = `Reading added successfully: ${JSON.stringify(data, null, 2)}`;
+                    addReadingResponse.style.color = 'green';
+                    addReadingForm.reset();
+                    
+                    // Refresh readings list
+                    getMyReadings();
+                } else {
+                    addReadingResponse.textContent = `Error: ${data.message}`;
+                    addReadingResponse.style.color = 'red';
+                }
+            } catch (error) {
+                addReadingResponse.textContent = `Network error: ${error.message}`;
+                addReadingResponse.style.color = 'red';
+            }
+        });
+        
+        // Get my readings handler
+        getReadingsBtn.addEventListener('click', getMyReadings);
+        
+        // Role-based endpoint test handlers
+        testUserBtn.addEventListener('click', () => testRoleEndpoint('/user'));
+        testManagerBtn.addEventListener('click', () => testRoleEndpoint('/manager'));
+        testAdminBtn.addEventListener('click', () => testRoleEndpoint('/admin'));
+        
+        // Logout handler
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('token');
+            token = null;
+            currentUser = null;
+            showAuthSection();
+        });
+        
+        // Function to get user's readings
+        async function getMyReadings() {
+            try {
+                const response = await fetch(`${API_BASE}/readings/myreadings`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    if (data.length === 0) {
+                        readingsList.innerHTML = '<p>No readings found for your account.</p>';
+                    } else {
+                        readingsList.innerHTML = '<ul class="readings-list"></ul>';
+                        const list = readingsList.querySelector('ul');
+                        
+                        data.forEach(reading => {
+                            const li = document.createElement('li');
+                            li.className = 'reading-item';
+                            
+                            const date = new Date(reading.createdAt).toLocaleString();
+                            
+                            li.innerHTML = `
+                                <div>
+                                    <div class="reading-value">${reading.value}</div>
+                                    <div class="reading-date">${date}</div>
+                                </div>
+                                <div>ID: ${reading._id}</div>
+                            `;
+                            
+                            list.appendChild(li);
+                        });
+                    }
+                } else {
+                    readingsList.textContent = `Error: ${data.message}`;
+                    readingsList.style.color = 'red';
+                }
+            } catch (error) {
+                readingsList.textContent = `Network error: ${error.message}`;
+                readingsList.style.color = 'red';
+            }
+        }
+        
+        // Function to test role-based endpoints
+        async function testRoleEndpoint(endpoint) {
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    roleTestResponse.textContent = `Success: ${JSON.stringify(data, null, 2)}`;
+                    roleTestResponse.style.color = 'green';
+                } else {
+                    roleTestResponse.textContent = `Error: ${data.message}`;
+                    roleTestResponse.style.color = 'red';
+                }
+            } catch (error) {
+                roleTestResponse.textContent = `Network error: ${error.message}`;
+                roleTestResponse.style.color = 'red';
+            }
+        }
+        
+        // Show app section after login
+        function showAppSection() {
+            authSection.classList.add('hidden');
+            appSection.classList.remove('hidden');
+            userSection.classList.remove('hidden');
+            
+            userName.textContent = currentUser.name;
+            userRole.textContent = currentUser.role;
+            
+            // Load user's readings
+            getMyReadings();
+        }
+        
+        // Show auth section (login/register)
+        function showAuthSection() {
+            authSection.classList.remove('hidden');
+            appSection.classList.add('hidden');
+            userSection.classList.add('hidden');
+            
+            // Clear all response areas
+            registerResponse.textContent = '';
+            loginResponse.textContent = '';
+            addReadingResponse.textContent = '';
+            readingsList.textContent = '';
+            roleTestResponse.textContent = '';
+        }
+    </script>
+</body>
+</html>
